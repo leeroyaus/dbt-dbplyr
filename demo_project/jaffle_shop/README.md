@@ -48,35 +48,35 @@ $ cd jaffle_shop
 
 5. Ensure your profile is setup correctly from the command line:
 ```bash
-$ dbt-ibis debug
+$ dbt-dbplyr debug
 ```
 
 6. Load the CSVs with the demo data set. This materializes the CSVs as tables in your target schema. Note that a typical dbt project **does not require this step** since dbt assumes your raw data is already in your warehouse.
 ```bash
-$ dbt-ibis seed
+$ dbt-dbplyr seed
 ```
 
 7. Run the snapshots and models:
 ```bash
-$ dbt-ibis snapshot
-$ dbt-ibis run
+$ dbt-dbplyr snapshot
+$ dbt-dbplyr run
 ```
 
 > **NOTE:** If this steps fails, it might mean that you need to make small changes to the SQL in the models folder to adjust for the flavor of SQL of your target database. Definitely consider this if you are using a community-contributed adapter.
 
 8. Test the output of the models:
 ```bash
-$ dbt-ibis test
+$ dbt-dbplyr test
 ```
 
 9. Generate documentation for the project:
 ```bash
-$ dbt-ibis docs generate
+$ dbt-dbplyr docs generate
 ```
 
 10. View the documentation for the project:
 ```bash
-$ dbt-ibis docs serve
+$ dbt-dbplyr docs serve
 ```
 
 ### What is a jaffle?

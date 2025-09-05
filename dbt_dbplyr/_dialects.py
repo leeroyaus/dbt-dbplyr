@@ -1,6 +1,7 @@
 from typing import NewType
 
-import ibis
+from rpy2.robjects.packages import importr
+
 import ibis.backends.sql.datatypes as sql_dt
 import ibis.expr.datatypes as dt
 import ibis.expr.types as ir
@@ -22,7 +23,6 @@ DBTAdapterTypeToIbisDialect: dict[DBTAdapterType, IbisDialect] = {
     DBTAdapterType("oracle"): IbisDialect("oracle"),
     DBTAdapterType("duckdb"): IbisDialect("duckdb"),
     DBTAdapterType("bigquery"): IbisDialect("bigquery"),
-    DBTAdapterType("risingwave"): IbisDialect("risingwave"),
     DBTAdapterType("databricks"): IbisDialect("databricks"),
 }
 
@@ -35,8 +35,25 @@ IbisDialectToTypeMapper: dict[IbisDialect, type[TypeMapper]] = {
     IbisDialect("oracle"): sql_dt.OracleType,
     IbisDialect("duckdb"): sql_dt.DuckDBType,
     IbisDialect("bigquery"): sql_dt.BigQueryType,
-    IbisDialect("risingwave"): sql_dt.RisingWaveType,
     IbisDialect("databricks"): sql_dt.DatabricksType,
+}
+
+
+IBIS_TO_R_TYPE = {
+    dt.String: "character",
+    dt.Int8: "integer",
+    dt.Int16: "integer",
+    dt.Int32: "integer",
+    dt.Int64: "bigint",
+    dt.Float32: "double",
+    dt.Float64: "double",
+    dt.Boolean: "logical",
+    dt.Timestamp: "POSIXct",
+    dt.Date: "Date",
+    dt.Time: "POSIXct",   # optional: require hms pkg
+    dt.Binary: "character",
+    dt.Decimal: "numeric",
+    # you can extend with arrays/maps/json → "list"
 }
 
 
@@ -57,9 +74,18 @@ def parse_db_dtype_to_ibis_dtype(
     type_mapper = IbisDialectToTypeMapper[ibis_dialect]
     return type_mapper.from_string(db_dtype)
 
+def ibis_dtype_to_r(dtype: dt.DataType) -> str:
+    for ibis_type, r_type in IBIS_TO_R_TYPE.items():
+        if isinstance(dtype, ibis_type):
+            return r_type
+    return "character"
 
-def ibis_expr_to_sql(ibis_expr: ir.Table, ibis_dialect: IbisDialect) -> str:
-    # Return type of .to_sql is SqlString which is a normal string with some
-    # custom repr methods -> Convert it to a normal string here to make it easier
-    # for mypy.
-    return str(ibis.to_sql(ibis_expr, dialect=ibis_dialect))
+def r_expr_to_sql(r_expr) -> str:
+    """
+    Convert an R dbplyr tbl_lazy object to a SQL string for dbt.
+    """
+    # sql_render returns an R character vector (length 1)
+    dbplyr = importr("dbplyr")
+    sql_str = dbplyr.sql_render(r_expr)[0]  # extract the first element as string
+    return str(sql_str)
+

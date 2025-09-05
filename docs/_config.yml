@@ -1,10 +1,10 @@
 # Book settings
 # Learn more at https://jupyterbook.org/customize/config.html
 
-title: dbt-ibis
-author: Stefan Binder
+title: dbt-dbplyr
+author: Leon Head
 # This should be the year of the first publishing of the docs:
-copyright: "2023"
+copyright: "2025"
 
 # Force re-execution of notebooks on each build.
 # See https://jupyterbook.org/content/execute.html
@@ -13,8 +13,8 @@ execute:
 
 # Information about where the book exists on the web
 repository:
-  url: https://github.com/binste/dbt-ibis  # Online location of your book
-  path_to_book: doc  # Optional path to your book, relative to the repository root
+  url: https://github.com/leeroy_aus/dbt-dbplyr  # Online location of your book
+  path_to_book: docs  # Optional path to your book, relative to the repository root
   branch: main  # Which branch of the repository should be used when creating links (optional)
 
 # Add GitHub buttons to your book

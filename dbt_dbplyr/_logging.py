@@ -8,9 +8,9 @@ def configure_logging(logger: logging.Logger) -> None:
     ch = logging.StreamHandler()
     ch.setLevel(log_level)
 
-    # Imitate dbt's log format but add dbt-ibis before the log message
+    # Imitate dbt's log format but add dbt-dbplyr before the log message
     formatter = logging.Formatter(
-        "%(asctime)s  dbt-ibis: %(message)s", datefmt="%H:%M:%S"
+        "%(asctime)s  dbt-dbplyr: %(message)s", datefmt="%H:%M:%S"
     )
     ch.setFormatter(formatter)
     logger.addHandler(ch)
